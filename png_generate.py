@@ -5,9 +5,7 @@ import pandas as pd
 
 
 def save_combined_plots(df_clean, sensor_cols, output_path="beehive_summary.png", date_label=""):
-    """
-    Optimized stacked subplot renderer for large sensor datasets.
-    """
+    # Stacked subplot renderer for large sensor datasets.
 
     if df_clean is None or len(df_clean) == 0:
         print("No data available to plot.")
@@ -15,13 +13,11 @@ def save_combined_plots(df_clean, sensor_cols, output_path="beehive_summary.png"
 
     df_clean = df_clean.copy()
 
-    # -----------------------------
     # FAST TIME-BASED DOWNSAMPLING
-    # -----------------------------
     MAX_POINTS = 4000
 
     if len(df_clean) > MAX_POINTS:
-        # uniform sampling instead of step-based (more stable visually)
+        # uniform sampling
         df_clean = df_clean.iloc[:: max(1, len(df_clean) // MAX_POINTS)].copy()
 
     num_sensors = len(sensor_cols)
@@ -38,9 +34,7 @@ def save_combined_plots(df_clean, sensor_cols, output_path="beehive_summary.png"
     if num_sensors == 1:
         axes = [axes]
 
-    # -----------------------------
     # PLOTTING
-    # -----------------------------
     for i, sensor in enumerate(sensor_cols):
         ax = axes[i]
 
@@ -61,9 +55,7 @@ def save_combined_plots(df_clean, sensor_cols, output_path="beehive_summary.png"
         if i != num_sensors - 1:
             ax.tick_params(labelbottom=False)
 
-    # -----------------------------
     # CLEAN TIME AXIS FORMATTING
-    # -----------------------------
     ax = axes[-1]
 
     locator = mdates.AutoDateLocator(minticks=4, maxticks=8)
@@ -78,9 +70,7 @@ def save_combined_plots(df_clean, sensor_cols, output_path="beehive_summary.png"
         ha="right"
     )
 
-    # -----------------------------
     # DATE LABEL
-    # -----------------------------
     if date_label:
         fig.text(
             0.01, 0.01,
@@ -92,9 +82,7 @@ def save_combined_plots(df_clean, sensor_cols, output_path="beehive_summary.png"
             style='italic'
         )
 
-    # -----------------------------
     # SAVE OPTIMIZED
-    # -----------------------------
     try:
         output_dir = os.path.dirname(output_path)
         if output_dir and not os.path.exists(output_dir):
@@ -121,9 +109,8 @@ def save_health_index_plot(
     output_path="health_index.png",
     date_label=""
 ):
-    """
-    Creates a dedicated Health Index chart.
-    """
+    # Creates a dedicated Health Index chart.
+
 
     if "HealthIndex" not in df.columns:
         print("HealthIndex column not found.")
@@ -133,12 +120,8 @@ def save_health_index_plot(
         figsize=(14, 5)
     )
 
-    # -----------------------------
     # HEALTH ZONES
-    # -----------------------------
-
     # Replace the health zones and axis limits section with:
-
     # Health zones with labeled boundaries
     ax.axhspan(80, 100, alpha=0.15, color='green')
     ax.axhspan(50, 80, alpha=0.15, color='orange')  # updated to match your 50 threshold
@@ -162,8 +145,6 @@ def save_health_index_plot(
     # Y-axis ticks only at meaningful points
     ax.set_yticks([0, 20, 40, 50, 60, 80, 100])
 
-    # Add this after the ax.set_yticks line and before the TIME FORMATTING section
-
     health = df["HealthIndex"].values
     times = df["Time"].values
 
@@ -174,10 +155,7 @@ def save_health_index_plot(
         color = 'green' if val >= 80 else ('darkorange' if val >= 50 else 'red')
         ax.plot(times[i:i + 2], health[i:i + 2], color=color, linewidth=1.5)
 
-    # -----------------------------
     # TIME FORMATTING
-    # -----------------------------
-
     locator = mdates.AutoDateLocator(
         minticks=4,
         maxticks=8
@@ -196,10 +174,7 @@ def save_health_index_plot(
         ha="right"
     )
 
-    # -----------------------------
     # DATE LABEL
-    # -----------------------------
-
     if date_label:
         fig.text(
             0.01,
